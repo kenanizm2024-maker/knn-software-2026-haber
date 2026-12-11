@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<title>KENAN SOFTWARE 2026 — Canlı Haber Merkezi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101827;--line:#243149;--blue:#4f8cff;--red:#ff4057}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:#e8eef9;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.scrollbar::-webkit-scrollbar{width:5px;height:5px}.scrollbar::-webkit-scrollbar-thumb{background:#334155;border-radius:9px}
+.glass{background:rgba(16,24,39,.92);backdrop-filter:blur(14px)}.card{background:linear-gradient(150deg,#121d30,#0e1523);border:1px solid #243149;transition:border-color .18s,transform .18s}.card:hover{border-color:#4f8cff80;transform:translateY(-2px)}
+.btn{border:1px solid #2b3952;background:#172237;border-radius:12px;padding:9px 12px;font-weight:700;font-size:12px;white-space:nowrap}.btn:active{transform:scale(.98)}.btn.active{background:#1e40af;border-color:#60a5fa;color:white}
+.pill{font-size:10px;letter-spacing:.04em;font-weight:800;padding:4px 8px;border-radius:7px;border:1px solid #334155;background:#172237;color:#b9c9e6}
+.skeleton{height:150px;border-radius:18px;background:linear-gradient(90deg,#111a2b,#1b2940,#111a2b);background-size:200% 100%;animation:shine 1.5s infinite}
+@keyframes shine{to{background-position:-200% 0}}@keyframes crawl{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.ticker-run{display:inline-block;white-space:nowrap;animation:crawl 38s linear infinite}.ticker:hover .ticker-run{animation-play-state:paused}
+.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.safe-area{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(min-width:900px){#newsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.brand-title{font-size:13px}.hide-mobile{display:none!important}#newsGrid{grid-template-columns:1fr}.top-actions button{padding:9px}.status-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body class="flex flex-col overflow-hidden">
+<header class="glass border-b border-slate-800 px-3 py-3 sm:px-5 flex items-center justify-between gap-3 z-20">
+  <div class="flex items-center gap-3 min-w-0">
+    <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-rose-600 flex items-center justify-center font-black text-lg shadow-lg">KS</div>
+    <div class="min-w-0">
+      <h1 class="brand-title font-extrabold tracking-wide">KENAN SOFTWARE <span class="text-[10px] rounded bg-rose-600 px-1.5 py-1 align-middle">2026</span></h1>
+      <div class="text-[11px] text-slate-400 mt-0.5"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1 animate-pulse"></span>Canlı Haber Merkezi <span class="text-slate-600">· RSS akışları</span></div>
+    </div>
+  </div>
+  <div class="top-actions flex items-center gap-2">
+    <button id="voiceToggle" class="btn" title="Sesli okuma ayarı"><i class="fa-solid fa-volume-high text-blue-300"></i><span class="hide-mobile ml-1">Ses</span></button>
+    <button id="refreshBtn" class="btn bg-blue-600 border-blue-500 text-white"><i id="refreshIcon" class="fa-solid fa-rotate mr-1"></i><span class="hide-mobile">Yenile</span></button>
+  </div>
+</header>
+<div class="ticker flex items-center gap-3 overflow-hidden bg-gradient-to-r from-rose-950 via-slate-900 to-rose-950 border-b border-rose-900/50 px-3 py-2">
+  <span class="shrink-0 rounded-md bg-rose-600 px-2 py-1 text-[10px] font-extrabold tracking-wider"><i class="fa-solid fa-bolt mr-1"></i>SON DAKİKA</span>
+  <div class="overflow-hidden flex-1 whitespace-nowrap text-xs text-slate-200"><span id="tickerText" class="ticker-run">Canlı haber akışları yükleniyor…</span></div>
+</div>
+<nav class="flex gap-2 overflow-x-auto scrollbar px-3 py-3 border-b border-slate-800/80 bg-slate-950">
+  <button class="btn active category-btn" data-category="all">🌐 Tüm haberler</button>
+  <button class="btn category-btn" data-category="general">📰 Gündem</button>
+  <button class="btn category-btn" data-category="economy">📈 Ekonomi</button>
+  <button class="btn category-btn" data-category="technology">💻 Teknoloji</button>
+  <button class="btn category-btn" data-category="sports">⚽ Spor</button>
+  <button class="btn category-btn" data-category="world">🌍 Dünya</button>
+</nav>
+<section class="px-3 sm:px-5 pt-3 pb-2 space-y-3">
+  <div class="flex gap-2 flex-wrap items-center">
+    <div class="relative flex-1 min-w-[180px]">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+      <input id="searchInput" type="search" placeholder="Haber başlığı veya kaynak ara…" class="w-full rounded-xl bg-slate-900 border border-slate-700 pl-9 pr-3 py-2.5 text-sm placeholder:text-slate-500">
+    </div>
+    <select id="sourceFilter" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm max-w-[48%]">
+      <option value="all">Tüm kaynaklar</option>
+    </select>
+    <button id="favoritesBtn" class="btn"><i class="fa-regular fa-bookmark mr-1"></i>Kaydedilenler <span id="savedCount">0</span></button>
+  </div>
+  <div class="status-grid grid grid-cols-3 gap-2">
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500">Haber sayısı</div><div id="newsCount" class="text-lg font-extrabold">—</div>
+    </div>
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500">Son kontrol</div><div id="lastUpdated" class="text-sm font-bold">Bekleniyor</div>
+    </div>
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500">Sonraki yenileme</div><div id="countdown" class="text-sm font-bold text-blue-300">60 sn</div>
+    </div>
+  </div>
+  <div id="statusMessage" role="status" class="text-xs text-slate-400">Haber kaynaklarına bağlanılıyor…</div>
+</section>
+<main id="mainScroll" class="flex-1 overflow-y-auto scrollbar px-3 sm:px-5 pb-28">
+  <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pb-5">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
+  <div id="emptyState" class="hidden text-center py-16 px-5">
+    <div class="text-4xl mb-3 text-slate-600"><i class="fa-regular fa-newspaper"></i></div>
+    <h2 class="font-bold text-lg">Haber bulunamadı</h2><p class="text-sm text-slate-400 mt-1">Filtreleri değiştirin veya yeniden deneyin.</p>
+  </div>
+</main>
+<footer class="glass border-t border-slate-800 px-3 py-3 safe-area flex items-center justify-between gap-3">
+  <div class="min-w-0">
+    <div class="text-[10px] uppercase tracking-wider text-slate-500">Sesli haber okuma</div>
+    <div id="nowReading" class="text-xs font-semibold truncate max-w-[48vw]">Henüz haber seçilmedi</div>
+  </div>
+  <div class="flex gap-2 shrink-0">
+    <button id="playBtn" class="w-11 h-11 rounded-xl bg-blue-600 text-white" aria-label="Seçili haberi oku"><i class="fa-solid fa-play"></i></button>
+    <button id="stopBtn" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-rose-300" aria-label="Sesli okumayı durdur"><i class="fa-solid fa-stop"></i></button>
+  </div>
+</footer>
+<div id="articleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+  <article class="max-w-2xl mx-auto my-4 sm:my-10 bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-7 relative">
+    <button id="closeModal" class="absolute top-3 right-3 w-10 h-10 rounded-xl bg-slate-800 text-slate-200" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex items-center gap-2 mb-3 pr-10"><span id="modalSource" class="pill">Kaynak</span><span id="modalDate" class="text-xs text-slate-500"></span></div>
+    <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold leading-snug mb-4"></h2>
+    <p id="modalDescription" class="text-sm sm:text-base text-slate-300 leading-relaxed border-y border-slate-800 py-4 mb-5 whitespace-pre-line"></p>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <button id="modalRead" class="btn bg-emerald-700 border-emerald-600 text-white flex-1"><i class="fa-solid fa-volume-high mr-2"></i>Sesli oku</button>
+      <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn text-center flex-1"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i>Orijinal haberi aç</a>
+    </div>
+    <p class="text-[11px] text-slate-500 mt-4">Haberin tamamı ve güncel düzeltmeler için yayıncının orijinal sayfasını kontrol edin.</p>
+  </article>
+</div>
+<script>
+(() => {
+  'use strict';
+  const REFRESH_SECONDS = 60;
+  const $ = id => document.getElementById(id);
+  let allNews = [], visibleNews = [], selectedCategory = 'all', selectedSource = 'all';
+  let showSavedOnly = false, saved = new Set(JSON.parse(localStorage.getItem('ks_saved_news') || '[]'));
+  let muted = false, currentReading = null, modalItem = null, timer = null, secondsLeft = REFRESH_SECONDS, loading = false;
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+  function safeText(value) {
+    const box = document.createElement('div');
+    box.innerHTML = String(value || '');
+    return (box.textContent || box.innerText || '').replace(/\s+/g, ' ').trim();
+  }
+  function cleanUrl(url) {
+    try { const u = new URL(url); return ['http:','https:'].includes(u.protocol) ? u.href : '#'; }
+    catch { return '#'; }
+  }
+  function keyFor(item) { return item.link || `${item.source}|${item.title}`; }
+  function timeLabel(date) {
+    if (!date) return 'Saat bilinmiyor';
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return 'Saat bilinmiyor';
+    return d.toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+  }
+  function categoryFor(title, fallback) {
+    const t = (title || '').toLocaleLowerCase('tr-TR');
+    if (/borsa|ekonomi|enflasyon|faiz|dolar|euro|altın|piyasa|finans|merkez bankası|iş dünyası/.test(t)) return 'economy';
+    if (/teknoloji|yapay zekâ|yapay zeka|bilim|telefon|yazılım|siber|internet/.test(t)) return 'technology';
+    if (/futbol|spor|maç|lig|basketbol|voleybol|şampiyon|transfer/.test(t)) return 'sports';
+    if (/dünya|abd |amerika|avrupa|uluslararası|rusya|ukrayna|israil|filistin|orta doğu|birleşmiş milletler/.test(t)) return 'world';
+    return fallback || 'general';
+  }
+  async function fetchNews(manual = false) {
+    if (loading) return;
+    loading = true;
+    $('refreshIcon').classList.add('fa-spin');
+    $('statusMessage').textContent = 'Canlı haber servisine bağlanılıyor…';
+    try {
+      const response = await fetch('/api/news?t=' + Date.now(), {
+        cache: 'no-store', headers: { 'Accept': 'application/json' }
+      });
+      if (!response.ok) throw new Error('Haber servisi HTTP ' + response.status);
+      const payload = await response.json();
+      if (!Array.isArray(payload.items)) throw new Error('Geçersiz API yanıtı');
+      const unique = new Map();
+      payload.items.forEach(item => {
+        const title = safeText(item.title);
+        const key = title.toLocaleLowerCase('tr-TR').replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+        if (title && item.link && !unique.has(key)) unique.set(key, {
+          title, description: safeText(item.description || ''),
+          source: safeText(item.source || 'Haber kaynağı'),
+          category: item.category || 'general', pubDate: item.pubDate || '',
+          link: cleanUrl(item.link), guid: item.guid || item.link
+        });
+      });
+      const fresh = [...unique.values()].sort((x,y) =>
+        (Date.parse(y.pubDate) || 0) - (Date.parse(x.pubDate) || 0));
+      if (fresh.length) allNews = fresh;
+      populateSources(); render(); updateTicker();
+      $('lastUpdated').textContent = new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+      $('statusMessage').textContent = fresh.length
+        ? `${payload.sourceCount || 0} kaynak yanıt verdi · ${fresh.length} haber listelendi · ${payload.failedSources || 0} kaynak başarısız.`
+        : 'Kaynaklardan haber alınamadı. Biraz sonra yeniden deneyin.';
+      $('statusMessage').className = fresh.length ? 'text-xs text-emerald-300' : 'text-xs text-amber-300';
+    } catch (err) {
+      console.error(err);
+      $('statusMessage').textContent = 'Canlı haber servisine ulaşılamadı. Node.js sunucusunu başlatıp bu sayfayı localhost üzerinden açın.';
+      $('statusMessage').className = 'text-xs text-rose-300';
+      if (manual) alert('Proxy sunucusu çalışmıyor. README dosyasındaki adımları uygulayın.');
+    } finally {
+      loading = false;
+      $('refreshIcon').classList.remove('fa-spin');
+      resetCountdown();
+    }
+  }
+  function populateSources() {
+    const select = $('sourceFilter'), prior = selectedSource;
+    const names = [...new Set(allNews.map(n => n.source))].sort((a,b)=>a.localeCompare(b,'tr'));
+    select.innerHTML = '<option value="all">Tüm kaynaklar</option>';
+    names.forEach(name => {
+      const opt = document.createElement('option'); opt.value = name; opt.textContent = name; select.appendChild(opt);
+    });
+    select.value = names.includes(prior) ? prior : 'all';
+    selectedSource = select.value;
+  }
+  function render() {
+    const query = $('searchInput').value.trim().toLocaleLowerCase('tr-TR');
+    visibleNews = allNews.filter(item => {
+      const categoryMatch = selectedCategory === 'all' || item.category === selectedCategory;
+      const sourceMatch = selectedSource === 'all' || item.source === selectedSource;
+      const savedMatch = !showSavedOnly || saved.has(keyFor(item));
+      const queryMatch = !query || `${item.title} ${item.description} ${item.source}`.toLocaleLowerCase('tr-TR').includes(query);
+      return categoryMatch && sourceMatch && savedMatch && queryMatch;
+    });
+    $('newsCount').textContent = visibleNews.length;
+    $('savedCount').textContent = saved.size;
+    const grid = $('newsGrid'); grid.replaceChildren();
+    $('emptyState').classList.toggle('hidden', visibleNews.length !== 0);
+    if (!visibleNews.length) return;
+    const fragment = document.createDocumentFragment();
+    visibleNews.forEach((item,index) => {
+      const card = document.createElement('article');
+      card.className = 'card rounded-2xl p-4 flex flex-col min-h-[220px]';
+      const top = document.createElement('div'); top.className='flex items-center justify-between gap-2 mb-3';
+      const source = document.createElement('span'); source.className='pill truncate'; source.textContent=item.source;
+      const date = document.createElement('time'); date.className='text-[10px] text-slate-500 shrink-0'; date.textContent=timeLabel(item.pubDate);
+      top.append(source,date);
+      const title = document.createElement('h2'); title.className='font-bold text-sm sm:text-base leading-snug mb-2';
+      title.textContent=item.title;
+      const desc = document.createElement('p'); desc.className='text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3 mb-4'; desc.textContent=item.description || 'Ayrıntılar için orijinal haber sayfasını açın.';
+      const actions = document.createElement('div'); actions.className='mt-auto flex gap-2 border-t border-slate-800 pt-3';
+      const listen = document.createElement('button'); listen.className='btn flex-1 text-blue-200'; listen.innerHTML='<i class="fa-solid fa-volume-high mr-1"></i> Dinle'; listen.addEventListener('click',()=>speak(item));
+      const read = document.createElement('button'); read.className='btn flex-1'; read.innerHTML='<i class="fa-regular fa-newspaper mr-1"></i> Oku'; read.addEventListener('click',()=>openArticle(item));
+      const saveBtn = document.createElement('button'); saveBtn.className='btn'; saveBtn.title='Haberi kaydet'; saveBtn.setAttribute('aria-label','Haberi kaydet'); saveBtn.innerHTML=saved.has(keyFor(item))?'<i class="fa-solid fa-bookmark text-amber-300"></i>':'<i class="fa-regular fa-bookmark"></i>';
+      saveBtn.addEventListener('click',()=>toggleSaved(item));
+      actions.append(listen,read,saveBtn); card.append(top,title,desc,actions); fragment.append(card);
+    });
+    grid.append(fragment);
+  }
+  function updateTicker() {
+    const latest = [...allNews].slice(0,15);
+    $('tickerText').textContent = latest.length ? latest.map(n=>`🔴 ${n.source}: ${n.title}`).join('　 •　 ') : 'Şu anda haber akışı alınamıyor.';
+  }
+  function toggleSaved(item) {
+    const key=keyFor(item);
+    if(saved.has(key)) saved.delete(key); else saved.add(key);
+    try { localStorage.setItem('ks_saved_news',JSON.stringify([...saved])); } catch {}
+    render();
+  }
+  function openArticle(item) {
+    modalItem=item;
+    $('modalSource').textContent=item.source;
+    $('modalDate').textContent=timeLabel(item.pubDate);
+    $('modalTitle').textContent=item.title;
+    $('modalDescription').textContent=item.description || 'Bu haberin ayrıntıları için orijinal haber sayfasını açın.';
+    $('modalLink').href=cleanUrl(item.link);
+    $('articleModal').classList.remove('hidden');
+  }
+  function closeArticle() { $('articleModal').classList.add('hidden'); }
+  function speak(item) {
+    if(muted || !synth) {
+      if(!synth) $('statusMessage').textContent='Bu tarayıcı sesli okumayı desteklemiyor.';
+      return;
+    }
+    synth.cancel(); currentReading=item;
+    $('nowReading').textContent=`${item.source}: ${item.title}`;
+    const utterance=new SpeechSynthesisUtterance(`${item.source}. ${item.title}. ${item.description || ''}`);
+    utterance.lang='tr-TR'; utterance.rate=0.96;
+    utterance.onstart=()=>{$('playBtn').innerHTML='<i class="fa-solid fa-pause"></i>';};
+    utterance.onend=utterance.onerror=()=>{$('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';};
+    synth.speak(utterance);
+  }
+  function stopSpeech() { if(synth) synth.cancel(); $('playBtn').innerHTML='<i class="fa-solid fa-play"></i>'; }
+  function resetCountdown() { secondsLeft=REFRESH_SECONDS; $('countdown').textContent=secondsLeft+' sn'; }
+  function startTimer() {
+    if(timer) clearInterval(timer);
+    timer=setInterval(()=>{
+      secondsLeft--; $('countdown').textContent=Math.max(0,secondsLeft)+' sn';
+      if(secondsLeft<=0) fetchNews();
+    },1000);
+  }
+  $('refreshBtn').addEventListener('click',()=>fetchNews(true));
+  $('searchInput').addEventListener('input',render);
+  $('sourceFilter').addEventListener('change',e=>{selectedSource=e.target.value;render();});
+  document.querySelectorAll('.category-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    selectedCategory=btn.dataset.category;
+    document.querySelectorAll('.category-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    render();
+  }));
+  $('favoritesBtn').addEventListener('click',()=>{
+    showSavedOnly=!showSavedOnly;
+    $('favoritesBtn').classList.toggle('active',showSavedOnly);
+    $('favoritesBtn').innerHTML=`<i class="fa-${showSavedOnly?'solid':'regular'} fa-bookmark mr-1"></i>Kaydedilenler <span id="savedCount">${saved.size}</span>`;
+    render();
+  });
+  $('voiceToggle').addEventListener('click',()=>{
+    muted=!muted;
+    $('voiceToggle').innerHTML=muted?'<i class="fa-solid fa-volume-xmark text-rose-300"></i><span class="hide-mobile ml-1">Ses kapalı</span>':'<i class="fa-solid fa-volume-high text-blue-300"></i><span class="hide-mobile ml-1">Ses açık</span>';
+    if(muted) stopSpeech();
+  });
+  $('playBtn').addEventListener('click',()=>{
+    if(!synth) return;
+    if(synth.speaking && !synth.paused) {synth.pause();$('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';}
+    else if(synth.paused) {synth.resume();$('playBtn').innerHTML='<i class="fa-solid fa-pause"></i>';}
+    else if(currentReading) speak(currentReading);
+    else if(visibleNews[0]) speak(visibleNews[0]);
+  });
+  $('stopBtn').addEventListener('click',stopSpeech);
+  $('closeModal').addEventListener('click',closeArticle);
+  $('articleModal').addEventListener('click',e=>{if(e.target===$('articleModal')) closeArticle();});
+  $('modalRead').addEventListener('click',()=>{if(modalItem) speak(modalItem);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeArticle();});
+  window.addEventListener('online',()=>fetchNews());
+  window.addEventListener('offline',()=>{$('statusMessage').textContent='İnternet bağlantısı kesildi. Bağlantı geri geldiğinde haberler yenilenecek.';$('statusMessage').className='text-xs text-amber-300';});
+  fetchNews(); startTimer();
+})();
+</script>
+</body>
+</html>
