@@ -1,4 +1,4 @@
-# KENAN SOFTWARE 2026 — Canlı Haber Proxy
+# Knn SOFTWARE 2026 — Canlı Haber Proxy
 
 ## Gerekenler
 Node.js 18+ ve internet bağlantısı.
