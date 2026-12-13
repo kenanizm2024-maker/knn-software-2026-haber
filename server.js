@@ -22,14 +22,22 @@ const FEEDS = [
 ];
 let cache = {until:0,data:null};
 
-function textOnly(v='') {
-  return String(v).replace(/<script\\b[^<]*(?:(?!<\\/script>)<[^<]*)*<\\/script>/gi,' ')
-    .replace(/<style\\b[^<]*(?:(?!<\\/style>)<[^<]*)*<\\/style>/gi,' ')
-    .replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&')
-    .replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\\s+/g,' ').trim();
+function textOnly(v = '') {
+  return String(v)
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
 }
+
+
 function category(title,fallback) {
-  const t=title.toLocaleLowerCase('tr-TR');
+const k=item.title.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   if(/borsa|ekonomi|enflasyon|faiz|dolar|euro|altın|piyasa|finans|merkez bankası/.test(t)) return 'economy';
   if(/teknoloji|yapay zekâ|yapay zeka|bilim|telefon|yazılım|siber|internet/.test(t)) return 'technology';
   if(/futbol|spor|maç|lig|basketbol|voleybol|şampiyon|transfer/.test(t)) return 'sports';
